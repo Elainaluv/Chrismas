@@ -1043,6 +1043,7 @@ const latinStrokes = {" ":[10,[]],"!":[10,[[[5,-21],[5,-7]],[[5,-2],[4,-1],[5,0]
   let index = 0;
   let written = 0;
   function paintTo(progress) {
+    if (!ink.strokeStyle || ink.strokeStyle === '#000000') applyInkStyle();
     const target = distance * progress;
     while (index < segments.length && painted < target) {
       const segment = segments[index];
@@ -1073,6 +1074,19 @@ const latinStrokes = {" ":[10,[]],"!":[10,[[[5,-21],[5,-7]],[[5,-2],[4,-1],[5,0]
     }
   }
 
+  let inkStyle = '#ffd1e4';
+  function applyInkStyle() {
+    const gradient = ink.createLinearGradient(0, 10, width, height - 12);
+    gradient.addColorStop(0, goldenInk ? '#fffbf2' : '#fff8fc');
+    gradient.addColorStop(0.55, goldenInk ? '#ffedb4' : '#ffd1e4');
+    gradient.addColorStop(1, goldenInk ? '#efc96f' : '#ff9ec4');
+    inkStyle = gradient;
+    ink.strokeStyle = inkStyle;
+    ink.fillStyle = inkStyle;
+    ink.shadowColor = goldenInk ? 'rgba(255, 224, 150, 0.55)' : 'rgba(255, 166, 204, 0.68)';
+    ink.shadowBlur = 8;
+  }
+
   function resizeInk() {
     const scale = Math.min(window.devicePixelRatio || 1, 2);
     const { width: displayWidth, height: displayHeight } = canvas.getBoundingClientRect();
@@ -1080,12 +1094,7 @@ const latinStrokes = {" ":[10,[]],"!":[10,[[[5,-21],[5,-7]],[[5,-2],[4,-1],[5,0]
     canvas.height = Math.max(1, Math.round(displayHeight * scale));
     ink.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     ink.lineCap = ink.lineJoin = 'round';
-    const gradient = ink.createLinearGradient(0, 10, width, height - 12);
-    gradient.addColorStop(0, goldenInk ? '#fffbf2' : '#fffaf6');
-    gradient.addColorStop(0.64, inkTheme ? inkTheme.getPropertyValue('--pink-soft').trim() : '#fff2f7');
-    gradient.addColorStop(1, inkTheme ? inkTheme.getPropertyValue('--pink').trim() : '#ffd2e5');
-    ink.strokeStyle = gradient;
-    ink.fillStyle = gradient;
+    applyInkStyle();
     painted = index = 0;
     paintTo(written);
   }
